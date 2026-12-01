@@ -11,6 +11,7 @@
   --code-bg: #818b981f;  /* inline code */
 
   /* named colors */
+  --harvard-crimson: #A51C30;
   --cardinal-red: #8C1515;
   --caltech-orange: #FF6C0C;
   --schwarzman-purple: #80298F;
@@ -18,8 +19,7 @@
 
 [data-bs-theme="dark"] {
   /* color inversions: https://jordan.yoonbuck.com/post/contrast-preserving-inversion/
-   * by default, I use contrast-preserving inversion, unless otherwise specified
-   * - L = lightness inversion
+   * - L = lightness inversion in HSL
    * - C = contrast-preserving inversion
    */
 
@@ -33,6 +33,7 @@
   --code-bg: #656c7633;  /* inline code */
 
   /* named colors */
+  --harvard-crimson: #e35a6e;  /* L */
   --cardinal-red: #ea7373;  /* L */
   --caltech-orange: #f36000;  /* L */
   --schwarzman-purple: #cf84dc;  /* C */
@@ -45,6 +46,9 @@ a, a:link, a:visited, a:hover, a:active {
   text-decoration: none !important;
 }
 
+.harvard-crimson {
+  color: var(--harvard-crimson) !important;
+}
 .cardinal-red {
   color: var(--cardinal-red) !important;
 }
