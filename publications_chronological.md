@@ -1,6 +1,7 @@
 ---
 title: Publications
 permalink: /publications_chronological/
+canonical_url: /publications
 layout: post
 nav_hidden: true
 use_fontawesome: true

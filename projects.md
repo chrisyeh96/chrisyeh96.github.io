@@ -8,7 +8,7 @@ categories:
   - project
 ---
 
-This page highlights several of my research and personal projects. For a complete list of my publications, see my [publications page](./publications.html).
+This page highlights several of my research and personal projects. For a complete list of my publications, see my [publications page](./publications).
 
 {%- comment -%}
   I'm not sure why, but we need to use % instead of %- for the first liquid command. Otherwise, the <div> tag is escaped for no apparent reason.
