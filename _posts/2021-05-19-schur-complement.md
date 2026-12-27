@@ -3,7 +3,7 @@ title: Schur Complements and the Matrix Inversion Lemma
 layout: post
 use_math: true
 use_toc: true
-last_updated: 2025-12-24
+last_modified_at: 2025-12-24
 tags: [math]
 pin: true
 excerpt: I prove key properties of Schur Complements and use them to derive the matrix inversion lemma.

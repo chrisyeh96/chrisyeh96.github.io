@@ -17,8 +17,8 @@ toc_nav_id: toc-nav
     {%- if page.date -%}
     <div>
       <em>Posted: {{ page.date | date: site.date_format }}.</em>
-      {% if page.last_updated %}
-      <em>Last updated: {{ page.last_updated | date: site.date_format }}.</em>
+      {% if page.last_modified_at %}
+      <em>Last updated: {{ page.last_modified_at | date: site.date_format }}.</em>
       {% endif %}
     </div>
     {%- endif -%}

@@ -4,7 +4,7 @@ title: >
 layout: post
 use_math: true
 use_toc: true
-last_updated: 2025-12-03
+last_modified_at: 2025-12-03
 tags: [ML]
 pin: true
 excerpt: In this blog post, I explain the core mathematical principles behind Diffusion DFL, a novel decision-focused learning method that leverages diffusion models to capture complex, multimodal distributions of uncertain parameters for improved decision-making in stochastic optimization problems.

@@ -45,7 +45,7 @@ Options
 Variable            | Description
 --------------------|------------
 `excerpt`           | text to show on blog list and at top of post
-`last_updated`      | date in `YYYY-MM-DD` format
+`last_modified_at`  | date in `YYYY-MM-DD` format
 `layout`            | name of layout from `_layout/` folder
 `tags`              | list of tags, e.g., `[ML, math]`
 `title`             | title of post

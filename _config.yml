@@ -20,6 +20,9 @@ scholar_userid: 6Omq2pcAAAAJ
 orcid_id: 0000-0002-7624-6168
 
 ##### BUILD SETTINGS #####
+plugins:
+  - jekyll-sitemap
+
 # incremental: true
 
 exclude:

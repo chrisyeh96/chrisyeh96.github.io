@@ -2,7 +2,7 @@
 title: GitHub Personal Access Tokens
 layout: post
 use_code: true
-last_updated: 2021-08-13
+last_modified_at: 2021-08-13
 tags: [git]
 excerpt: In [July 2020](https://github.blog/2020-07-30-token-authentication-requirements-for-api-and-git-operations/), GitHub announced that in "Mid-2021 - Personal access or OAuth tokens will be required for all authenticated Git operations." In [December 2020](https://github.blog/2020-12-15-token-authentication-requirements-for-git-operations/), GitHub set that date for August 13, 2021--i.e., today. Effectively, GitHub users can no longer access their existing GitHub repos with their username and password using the git command line. Instead, users must use either SSH or a personal access token. This post describes how to set up personal access tokens and use them with Git.
 ---

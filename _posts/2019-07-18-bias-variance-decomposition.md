@@ -3,7 +3,7 @@ title: Bias-Variance Decomposition of Mean Squared Error
 layout: post
 use_math: true
 use_toc: true
-last_updated: 2022-12-05
+last_modified_at: 2022-12-05
 tags: [ML]
 excerpt: I derive the bias-variance decomposition of mean squared error for both estimators and predictors, and I show how they are related for linear models.
 ---
