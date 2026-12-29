@@ -9,11 +9,13 @@ pin: true
 excerpt: I prove key properties of Schur Complements and use them to derive the matrix inversion lemma.
 ---
 
+<div class="mathjax-macros">
 $$
 \newcommand{\F}{\mathbb{F}}  % field
 \newcommand{\spanset}[1]{\spans\left\{#1\right\}}  % span
 \DeclareMathOperator{\spans}{span}  % span
 $$
+</div>
 
 ## Preliminaries
 

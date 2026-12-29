@@ -8,6 +8,7 @@ tags: [ML]
 excerpt: I derive the bias-variance decomposition of mean squared error for both estimators and predictors, and I show how they are related for linear models.
 ---
 
+<div class="mathjax-macros">
 $$
 \newcommand{\Noise}{\mathcal{E}}
 \newcommand{\fh}{\hat{f}}
@@ -17,6 +18,7 @@ $$
 \newcommand{\Th}{\hat{T}}
 \DeclareMathOperator{\Bias}{Bias}
 $$
+</div>
 
 Mean squared error (MSE) is defined in two different contexts.
 - The MSE of an *estimator* quantifies the error of a sample statistic relative to the true population statistic.
