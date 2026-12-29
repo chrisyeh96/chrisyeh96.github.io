@@ -191,7 +191,7 @@ The unit "var" is an abbreviation of volt-ampere reactive, which is also dimensi
 
 ## DistFlow Equations
 
-Now, we can finally write down the nonlinear DistFlow equations. Consider a radial electricity distribution network $$G = (\Ncal, \Ecal)$$ where $$\Ncal = \{0, 1, \dotsc, n\}$$ is a set of nodes (called **buses**) and $$\Ecal \subset \Ncal \times \Ncal$$ is a set of directed edges (called **lines**) that point away from bus 0. Let bus 0 (called the **slack bus**) be the root of the tree. Since the network is tree-structured, there are $$\abs\Ecal = n$$ lines because every bus has exactly 1 parent, except bus 0 which has no parent.
+Consider a radial electricity distribution network $$G = (\Ncal, \Ecal)$$ where $$\Ncal = \{0, 1, \dotsc, n\}$$ is a set of nodes (called **buses**) and $$\Ecal \subset \Ncal \times \Ncal$$ is a set of directed edges (called **lines**) that point away from bus 0. Let bus 0 (called the **slack bus**) be the root of the tree. Since the network is tree-structured, there are $$\abs\Ecal = n$$ lines because every bus has exactly 1 parent, except bus 0 which has no parent.
 
 For every bus $$j \in \Ncal$$ and line $$j \to k \in \Ecal$$, we write:
 - squared voltage magnitude $$v_j = \abs{V_j}^2 $$ (units V<sup>2</sup>)
@@ -200,7 +200,7 @@ For every bus $$j \in \Ncal$$ and line $$j \to k \in \Ecal$$, we write:
 - complex power flow $$S_{jk} = P_{jk} + \i Q_{jk}$$ (units V·A)
 - complex power injection $$s_j = p_j + \i q_j$$ (units V·A)
 
-The **DistFlow model** comprises 3 equations, where bus $$i$$ is the parent of bus $$j$$:
+Now, we are ready to write down the **nonlinear DistFlow model**, introduced by [Baran and Wu (1989)](#references). The DistFlow model comprises 3 equations, where bus $$i$$ is the parent of bus $$j$$:
 
 $$
 \begin{aligned}
@@ -286,11 +286,7 @@ The radial DistFlow equations are *nonlinear* in the variables listed above:
 
 ## Simplified DistFlow Model
 
-It is reasonable to assume that the line losses $$z_{jk} l_{jk}$$ are small compared with the line power flows $$S_{jk}$$. Therefore, we can approximate $$z_{jk} l_{jk} \approx 0$$ which yields the **simplified DistFlow model**. This model was first introduced in
-
-> M. Baran and F. F. Wu, "Optimal sizing of capacitors placed on a radial distribution system," in _IEEE Transactions on Power Delivery_, vol. 4, no. 1, pp. 735-743, Jan. 1989, doi: 10.1109/61.19266. [https://ieeexplore.ieee.org/document/19266](https://ieeexplore.ieee.org/document/19266).
-
-Later, it appears that [Turitsyn et al. (2010)](https://ieeexplore.ieee.org/document/5589663) coined the term "**LinDistFlow**," short for "linearized DistFlow," to refer to the same model. ([Google Scholar](https://scholar.google.com/scholar?q=lindistflow&hl=en&as_ylo=1989&as_yhi=2010) does not show any earlier usage of "LinDistFlow.")
+It is reasonable to assume that the line losses $$z_{jk} l_{jk}$$ are small compared with the line power flows $$S_{jk}$$. Therefore, we can approximate $$z_{jk} l_{jk} \approx 0$$ which yields the **simplified DistFlow model**.
 
 In complex form:
 
@@ -315,6 +311,8 @@ v_j - v_k &= 2 (r_{jk} P_{jk} + x_{jk} Q_{jk})
     && \forall (j \to k) \in \Ecal & (c_\text{lin})
 \end{aligned}
 $$
+
+This simplified DistFlow model was first introduced in the same paper by [Baran and Wu (1989)](#references) that introduced the nonlinear DistFlow model. Later, [Turitsyn et al. (2010)](#references) coined the term "**LinDistFlow**," short for "linearized DistFlow," to refer to the simplified DistFlow model.
 
 Consider the typical problem in real form, where we are given the impedances $$r,x \in \R^\abs\Ecal$$, the squared voltage magnitude $$v_0 \in \R$$ at the slack bus, as well as the power injections $$p_{1:n}, q_{1:n} \in \R^n$$. The $$3n+2$$ equations are sufficient to solve for the $$3n+2$$ remaining variables $$(p_0, q_0, v_{1:n} \in \R^n,\ P,Q \in \R^\abs\Ecal = \R^n)$$. (Here, we ignore the squared current magnitudes $$l_{jk}$$.)
 
@@ -453,3 +451,11 @@ $$
     X_{jm} &:= 2 \sum_{l \in \Pcal_j \cap \Pcal_m} x_l.
 \end{aligned}
 $$
+
+## References
+
+* M. Baran and F. F. Wu, "Optimal sizing of capacitors placed on a radial distribution system," in _IEEE Transactions on Power Delivery_, vol. 4, no. 1, pp. 735-743, Jan. 1989, doi: 10.1109/61.19266. [https://ieeexplore.ieee.org/document/19266](https://ieeexplore.ieee.org/document/19266)
+  - This paper introduced both the nonlinear DistFlow and the simplified DistFlow models for radial distribution grids.
+
+* K. Turitsyn, P. Šulc, S. Backhaus, and M. Chertkov, "Distributed control of reactive power flow in a radial distribution circuit with high photovoltaic penetration," in _IEEE PES General Meeting_, Jul. 2010, pp. 1–6. doi: 10.1109/PES.2010.5589663. [https://ieeexplore.ieee.org/document/5589663](https://ieeexplore.ieee.org/document/5589663)
+  - According to [Google Scholar](https://scholar.google.com/scholar?q=lindistflow&hl=en&as_ylo=1989&as_yhi=2010), this paper was the first to use the term "LinDistFlow" to refer to the simplified DistFlow model.
