@@ -3,7 +3,7 @@ title: Simplified DistFlow Equations
 layout: post
 use_math: true
 use_toc: true
-last_modified_at: 2024-10-18
+last_modified_at: 2026-12-28
 tags: [control, energy]
 pin: true
 excerpt: Recently, I worked on the voltage control problem for radial distribution grids (see [here](https://dl.acm.org/doi/10.1145/3538637.3538853)). More simply, the problem is to keep voltages in an electric grid within a fixed range at all locations in the grid, under the assumption that the grid is radial, meaning tree-structured. Like most other voltage control algorithms, I used the linear "Simplified DistFlow" model. It took me a while to understand the math behind this model, and I hope this post demystifies some of that complexity.
@@ -39,7 +39,7 @@ Here is a quick refresher on complex numbers. Let $$\i = \sqrt{-1}$$, and let $$
   - $$\abs{e^{\i \theta}} = \sqrt{\cos^2 \theta + \sin^2 \theta} = 1$$ for all $$\theta$$
 - Useful identities:
   - binomial expansion: $$\abs{x+y}^2 = \abs{x}^2 + 2 \Re(xy^*) + \abs{y}^2$$
-  - complex conjugate is distributive: $$(xy)^* = x^* y^*$$
+  - complex conjugation is distributive: $$(xy)^* = x^* y^*$$
 
 **Lemma (equivalent complex numbers):** Let $$c_1 = a_1 + \i b_1$$ and $$c_2 = a_2 + \i b_2$$ be two complex numbers, and let $$\omega \in \R \setminus \{0\}$$ be any nonzero scalar. $$c_1 = c_2$$ if and only if $$\forall t \in \R:\ \Re(c_1 e^{\i \omega t}) = \Re(c_2 e^{\i \omega t})$$.
 
@@ -62,7 +62,7 @@ and similarly $$\Re(c_2 e^{\i \omega t}) = -b_2$$. These two expressions are equ
 
 ## Phasors
 
-Consider a sinusoidal voltage $$v(t) = \Vmax \cos(\omega t + \theta_v)$$ where $$\Vmax$$ is the **amplitude**, $$\omega$$ is the **frequency**, and $$\theta_v$$ is the **phase**. The units of each variable are as follows:
+Consider a sinusoidal voltage $$v(t) = \Vmax \cos(\omega t + \theta_v)$$ where $$\Vmax$$ is the **amplitude**, $$\omega$$ is the **angular frequency**, and $$\theta_v$$ is the **phase**. The units of each variable are as follows:
 
 variable(s)         | units
 --------------------|------
@@ -71,7 +71,7 @@ $$\omega$$          | radians/sec (often written s$$^{-1}$$ without the radians)
 $$t$$               | seconds (s)
 $$\theta_v$$        | radians (often written without units)
 
-We will make the **steady-state assumption** that the frequency $$\omega$$ at all points in the electric grid are *nominal*, and that this nominal frequency is known to everyone. One **period** is $$T = \frac{2\pi \ \text{rad}}{\omega}$$ seconds. In the USA, the nominal frequency of electricity is 60Hz, so
+We will make the **steady-state assumption** that the frequency $$\omega$$ at all points in the electric grid is *nominal*, and that this nominal frequency is known to everyone. One **period** is $$T = \frac{2\pi \ \text{rad}}{\omega}$$ seconds. In the USA, the nominal frequency of electricity is 60Hz, so
 
 $$
 \begin{aligned}
@@ -153,7 +153,7 @@ $$
 
 Since $$v(t) = L \cdot \deriv{}{t} i(t)$$, we can apply the "equivalent complex numbers" lemma which implies $$V = (\i \omega L) I$$. $$\blacksquare$$
 
-*Proof for capacitor.* Similar to proof for inductor. $$\blacksquare$$
+*Proof for capacitor.* Similar to the proof for the inductor. $$\blacksquare$$
 
 
 ## Complex power
@@ -179,9 +179,9 @@ S &:= V I^*
 \end{aligned}
 $$
 
-Complex power has units volt-ampere (V·A), which is dimensionally equivalent to watt (W) but emphasizes that the quantity is complex power instead of instantaneous power. From complex power, we can define 3 quantities:
+Complex power has units of volt-ampere (V·A), which is dimensionally equivalent to watt (W) but emphasizes that the quantity is complex power instead of instantaneous power. From complex power, we can define 3 quantities:
 - **active power** (in W), the real component, $$P := \Re(S) = \abs{V} \abs{I} \cos\phi$$
-- **reactive power** (in var), the complex component, $$Q := \Im(S) = \abs{V} \abs{I} \sin\phi$$
+- **reactive power** (in var), the imaginary component, $$Q := \Im(S) = \abs{V} \abs{I} \sin\phi$$
 - **apparent power** (in V·A), the magnitude, $$\abs{S} = \abs{V} \abs{I}$$
 
 Thus, we have $$S = P + \i Q$$. Note that $$S$$ is not a phasor, since $$\sqrt{2} \abs{S} \cos(\omega t + \phi) \neq p(t)$$.
@@ -191,7 +191,7 @@ The unit "var" is an abbreviation of volt-ampere reactive, which is also dimensi
 
 ## DistFlow Equations
 
-Now, we can finally write down the nonlinear DistFlow equations. Consider a radial electricity distribution network $$G = (\Ncal, \Ecal)$$ where $$\Ncal = \{0, 1, \dotsc, n\}$$ is a set of nodes (called **buses**) and $$\Ecal \subset \Ncal \times \Ncal$$ is a set of directed edges (called **lines**) that point away from bus 0. Let bus 0 (called the **slack bus**) be the root of the tree. Since the network is tree-structured, there are $$\abs\Ecal = n$$ lines since every bus has exactly 1 parent, except bus 0 which has no parent.
+Now, we can finally write down the nonlinear DistFlow equations. Consider a radial electricity distribution network $$G = (\Ncal, \Ecal)$$ where $$\Ncal = \{0, 1, \dotsc, n\}$$ is a set of nodes (called **buses**) and $$\Ecal \subset \Ncal \times \Ncal$$ is a set of directed edges (called **lines**) that point away from bus 0. Let bus 0 (called the **slack bus**) be the root of the tree. Since the network is tree-structured, there are $$\abs\Ecal = n$$ lines because every bus has exactly 1 parent, except bus 0 which has no parent.
 
 For every bus $$j \in \Ncal$$ and line $$j \to k \in \Ecal$$, we write:
 - squared voltage magnitude $$v_j = \abs{V_j}^2 $$ (units V<sup>2</sup>)
@@ -252,37 +252,45 @@ v_j l_{jk} &= P_{jk}^2 + Q_{jk}^2
 \end{aligned}
 $$
 
-Often, Equation (d) is eliminated by substituting into Equations (a) and (b):
+The **power flow problem** refers to solving for voltages and power flows (and optionally current), given impedances:
 
-$$
-\begin{aligned}
+|                  | complex form                                                               | real form
+|------------------|----------------------------------------------------------------------------|----------
+| given parameters | $$z_{jk} \in \C$$                                                          | $$r_{jk}, x_{jk} \in \R$$
+| variables        | $$s \in \C^{n+1}, v \in \R^{n+1}, l \in \R^\abs\Ecal, S \in \C^\abs\Ecal$$ | $$p,q,v \in \R^{n+1}$$, $$l, P, Q \in \R^\abs\Ecal$$
+| typical problem  | given $$(s_{1:n}, v_0)$$, solve for $$(s_0, v_{1:n}, l, S)$$               | given $$(p_{1:n}, q_{1:n}, v_0)$$, solve for $$(p_0,q_0,v_{1:n},l,P,Q)$$
+
+For the real form, the typical problem has exactly $$4n+2$$ unknowns, matching the $$4n+2$$ equations in the DistFlow model.
+
+Sometimes, the current variable $$l$$ is eliminated by substituting Equation (d) into Equations (a), (b), and (c):
+
+$$\begin{aligned}
 \sum_{k: j \to k} P_{jk} &= P_{ij} - r_{ij} \frac{P_{ij}^2 + Q_{ij}^2}{v_i} + p_j
     && \forall j \in \Ncal & (a') \\
 \sum_{k: j \to k} Q_{jk} &= Q_{ij} - x_{ij} \frac{P_{ij}^2 + Q_{ij}^2}{v_i} + q_j
     && \forall j \in \Ncal & (b') \\
-v_j - v_k &= 2 (r_{jk} P_{jk} + x_{jk} Q_{jk}) - (r_{jk}^2 + x_{jk}^2) l_{jk}
-    && \forall (j \to k) \in \Ecal & (c) \\
-\end{aligned}
-$$
+v_j - v_k &= 2 (r_{jk} P_{jk} + x_{jk} Q_{jk}) - (r_{jk}^2 + x_{jk}^2) \frac{P_{jk}^2 + Q_{jk}^2}{v_j}
+    && \forall (j \to k) \in \Ecal & (c')
+\end{aligned}$$
 
-The **power flow problem** refers to solving for voltages and power flows (and optionally current), given impedances:
+For the typical problem, this leaves only $$3n+2$$ unknowns, which can be found by solving the $$3n+2$$ equations. If desired, the squared current magnitudes $$l$$ can then be calculated by
 
-|                  | complex form                                                               | real form
-|------------------|----------------------------------------------------------------------------|----------------
-| given parameters | $$z_{jk} \in \C$$                                                          | $$r_{jk}, x_{jk} \in \R$$
-| variables        | $$s \in \C^{n+1}, v \in \R^{n+1}, l \in \R^\abs\Ecal, S \in \C^\abs\Ecal$$ | $$p,q,v \in \R^{n+1}$$, $$l, P, Q \in \R^\abs\Ecal$$
-| typical problem  | given $$(v_0, s)$$, solve for $$(v, l, S)$$                                | given $$(v_0, p, q)$$, solve for $$(v,l,P,Q)$$
+$$\begin{aligned}
+    l_{jk} &= \frac{P_{jk}^2 + Q_{jk}^2}{v_j}
+    && \forall (j \to k) \in \Ecal
+\end{aligned}$$
 
 The radial DistFlow equations are *nonlinear* in the variables listed above:
 - complex form: Equation (3) $$v_j l_{jk} = \abs{S_{jk}}^2$$ is nonlinear
-- real form: Equation (d) $$v_j l_{jk} = P_{jk}^2 + Q_{jk}^2$$ is nonlinear, as are the substituted versions (a') and (b')
-
+- real form: Equation (d) $$v_j l_{jk} = P_{jk}^2 + Q_{jk}^2$$ is nonlinear, as are the substituted versions (a'), (b'), and (c')
 
 ## Simplified DistFlow Model
 
-It is reasonable to assume that the line losses $$z_{jk} l_{jk}$$ are small compared with the line power flows $$S_{jk}$$. Therefore, we can approximate $$z_{jk} l_{jk} \approx 0$$ which yields the **simplified DistFlow model**, also called the **linearized DistFlow model**. This model was first introduced in
+It is reasonable to assume that the line losses $$z_{jk} l_{jk}$$ are small compared with the line power flows $$S_{jk}$$. Therefore, we can approximate $$z_{jk} l_{jk} \approx 0$$ which yields the **simplified DistFlow model**. This model was first introduced in
 
 > M. Baran and F. F. Wu, "Optimal sizing of capacitors placed on a radial distribution system," in _IEEE Transactions on Power Delivery_, vol. 4, no. 1, pp. 735-743, Jan. 1989, doi: 10.1109/61.19266. [https://ieeexplore.ieee.org/document/19266](https://ieeexplore.ieee.org/document/19266).
+
+Later, it appears that [Turitsyn et al. (2010)](https://ieeexplore.ieee.org/document/5589663) coined the term "**LinDistFlow**," short for "linearized DistFlow," to refer to the same model. ([Google Scholar](https://scholar.google.com/scholar?q=lindistflow&hl=en&as_ylo=1989&as_yhi=2010) does not show any earlier usage of "LinDistFlow.")
 
 In complex form:
 
@@ -308,7 +316,7 @@ v_j - v_k &= 2 (r_{jk} P_{jk} + x_{jk} Q_{jk})
 \end{aligned}
 $$
 
-Consider the typical problem in real form, where we are given the impedances $$r,x \in \R^\abs\Ecal$$, the slack bus square voltage magnitude $$v_0 \in \R$$, as well as the power injections $$p, q \in \R^{n+1}$$. The $$3n+2$$ equations are sufficient to solve for the $$3n$$ remaining variables $$(v_{1:n} \in \R^n,\ P,Q \in \R^\abs\Ecal = \R^n)$$. (Here, we ignore the line currents $$l_{jk}$$.)
+Consider the typical problem in real form, where we are given the impedances $$r,x \in \R^\abs\Ecal$$, the squared voltage magnitude $$v_0 \in \R$$ at the slack bus, as well as the power injections $$p_{1:n}, q_{1:n} \in \R^n$$. The $$3n+2$$ equations are sufficient to solve for the $$3n+2$$ remaining variables $$(p_0, q_0, v_{1:n} \in \R^n,\ P,Q \in \R^\abs\Ecal = \R^n)$$. (Here, we ignore the squared current magnitudes $$l_{jk}$$.)
 
 These linear equations have a convenient matrix representation. Let $$C \in \{-1, 0, 1\}^{(n+1) \times n}$$ denote the bus-by-line incidence matrix, defined by
 
