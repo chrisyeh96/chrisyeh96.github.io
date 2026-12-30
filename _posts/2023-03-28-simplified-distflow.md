@@ -344,7 +344,7 @@ Note that the simplified DistFlow model does not include Equation (3) or Equatio
 
 Although the simplified DistFlow model neglects line losses, approximate squared current magnitudes can still be recovered from the resulting voltages and power flows using Equations (3) and (d).
 
-Later, [Turitsyn et al. (2010)](#references) coined the term "**LinDistFlow**," short for "linearized DistFlow," to refer to the simplified DistFlow model. The term "linear" refers to how the simplified DistFlow model is linear in the variables $$p, q, v, P, Q$$. Importantly, the simplified DistFlow model is linear in the _squared_ voltage magnitudes $$v$$, but not the voltage magnitudes $$\abs{V}$$.
+Later, [Turitsyn et al. (Jul. 2010)](#references) coined the term "**LinDistFlow**," short for "linearized DistFlow," to refer to the simplified DistFlow model. The term "linear" refers to how the simplified DistFlow model is linear in the variables $$p, q, v, P, Q$$. Importantly, the simplified DistFlow model is linear in the _squared_ voltage magnitudes $$v$$, but not the voltage magnitudes $$\abs{V}$$.
 
 Because the simplified DistFlow model is linear, it admits a convenient matrix representation. Order the $$\abs{\Ecal}$$ lines arbitrarily. Then, let $$C \in \{-1, 0, 1\}^{(n+1) \times n}$$ denote the bus-by-line incidence matrix, defined by
 
@@ -530,10 +530,95 @@ $$
 \end{aligned}
 $$
 
+## Linear voltage magnitude approximation
+
+The Simplified DistFlow model showed that by assuming that line losses are negligible ($$z_{jk} l_{jk} \approx 0$$), the DistFlow equations become linear in the squared voltage magnitudes $$v_j = \abs{V_j}^2$$. By introducing an additional common assumption, we can derive a model that is directly linear in the voltage magnitudes $$\abs{V_j}$$ themselves. Specifically, we assume that all voltage magnitudes are close to the slack bus voltage magnitude $$\abs{V_0}$$. This approximation appears to have been introduced by [Turitsyn et al. (Oct. 2010)](#references).
+
+We show the result of this approximation through two equivalent derivations.
+
+1. **First-order Taylor expansion.** Consider the function $$f(x) = x^2$$. Since $$f'(x) = 2x$$, the first-order Taylor expansion of $$f$$ around $$x = \abs{V_0}$$ gives
+
+    $$
+    \begin{aligned}
+    x^2 &\approx f(\abs{V_0}) + f'(\abs{V_0}) (x - \abs{V_0}) \\
+    &= \abs{V_0}^2 + 2 \abs{V_0} (x - \abs{V_0}).
+    \end{aligned}
+    $$
+
+    For any line $$j \to k$$, applying this approximation at both ends of the line gives
+
+    $$
+    \begin{aligned}
+    \abs{V_j}^2 &\approx \abs{V_0}^2 + 2 \abs{V_0} (\abs{V_j} - \abs{V_0}) \\
+    \abs{V_k}^2 &\approx \abs{V_0}^2 + 2 \abs{V_0} (\abs{V_k} - \abs{V_0}).
+    \end{aligned}
+    $$
+
+    Subtracting the second equation from the first yields
+
+    $$
+    \abs{V_j}^2 - \abs{V_k}^2 \approx 2 \abs{V_0} (\abs{V_j} - \abs{V_k}).
+    $$
+
+2. **Small deviations from the slack bus voltage magnitude.** Alternatively, for each bus $$i$$, write $$\abs{V_i} = \abs{V_0} + \delta_i$$, where $$\abs{\delta_i} \ll \abs{V_0}$$. Then
+
+   $$
+   \begin{aligned}
+   \abs{V_j}^2 - \abs{V_k}^2
+   &= (\abs{V_0} + \delta_j)^2 - (\abs{V_0} + \delta_k)^2 \\
+   &= 2 \abs{V_0} (\delta_j - \delta_k) + (\delta_j^2 - \delta_k^2) \\
+   &= 2 \abs{V_0} (\abs{V_j} - \abs{V_k}) + (\delta_j^2 - \delta_k^2).
+   \end{aligned}
+   $$
+
+   Dropping the quadratic terms $$\delta_j^2 - \delta_k^2$$ gives exactly the first-order approximation above.
+
+Substituting this approximation into Equation $$(2_\text{lin})$$ and dividing both sides by $$2 \abs{V_0}$$ gives the following model in complex form:
+
+$$\boxed{\begin{aligned}
+\sum_{k: j \to k} S_{jk} &= S_{ij} + s_j
+    && \forall j \in \Ncal \\
+\abs{V_j} - \abs{V_k} &= \frac{\Re(z_{jk}^* S_{jk})}{\abs{V_0}}
+    && \forall (j \to k) \in \Ecal
+\end{aligned}}$$
+
+Equivalently, in real form:
+
+$$\begin{aligned}
+\sum_{k: j \to k} P_{jk} &= P_{ij} + p_j
+    && \forall j \in \Ncal \\
+\sum_{k: j \to k} Q_{jk} &= Q_{ij} + q_j
+    && \forall j \in \Ncal \\
+\abs{V_j} - \abs{V_k} &= \frac{r_{jk} P_{jk} + x_{jk} Q_{jk}}{\abs{V_0}}
+    && \forall (j \to k) \in \Ecal
+\end{aligned}$$
+
+Since the slack bus voltage magnitude $$\abs{V_0}$$ is a known positive constant, these equations are linear in the remaining voltage magnitudes and power flows.
+
+In particular, if we use $$\abs{V_0}$$ as the base voltage in the per-unit (p.u.) system, then $$\abs{V_0} = 1$$ p.u. and the voltage magnitude difference equation simplifies to
+
+$$
+\abs{V_j} - \abs{V_k} = r_{jk} P_{jk} + x_{jk} Q_{jk}.
+$$
+
+Confusingly, both the Simplified DistFlow model and this additional approximation are called **LinDistFlow** in the literature. Even the same authors use the term for both models! [Turitsyn et al. (Jul. 2010)](#references) use squared voltage magnitudes $$\abs{V_j}^2$$, whereas [Turitsyn et al. (Oct. 2010)](#references) use voltage magnitudes $$\abs{V_j}$$.
+
+
 ## References
 
 * M. Baran and F. F. Wu, "Optimal sizing of capacitors placed on a radial distribution system," in _IEEE Transactions on Power Delivery_, vol. 4, no. 1, pp. 735-743, Jan. 1989, doi: 10.1109/61.19266. [https://ieeexplore.ieee.org/document/19266](https://ieeexplore.ieee.org/document/19266)
   - This paper introduced both the nonlinear DistFlow and the simplified DistFlow models for radial distribution grids.
+
+* M. E. Baran and F. F. Wu, “Network reconfiguration in distribution systems for loss reduction and load balancing,” _IEEE Transactions on Power Delivery_, vol. 4, no. 2, pp. 1401–1407, Apr. 1989, doi: 10.1109/61.25627.
+  - This paper, also by Baran and Wu, is often mistakenly cited as the origin of the nonlinear and/or simplified DistFlow models for radial distribution grids, even though it was published 3 months after the original.
+  - This paper is also (in my view) mistakenly cited as a source of the $$v_i \approx 1$$ p.u. approximation. This paper does indeed mention this approximation in the context of calculating active power line losses:
+
+      $$ \mathrm{loss}_{jk} = r_{jk} l_{jk} = r_{jk} \frac{P_{jk}^2 + Q_{jk}^2}{v_j} \approx r_{jk} (P_{jk}^2 + Q_{jk}^2). $$
+
+    However, this paper never uses this approximation in the simplified DistFlow model itself.
+
+* K. Turitsyn, P. Sulc, S. Backhaus, and M. Chertkov, “Local Control of Reactive Power by Distributed Photovoltaic Generators,” in _2010 First IEEE International Conference on Smart Grid Communications_, Oct. 2010, pp. 79–84. doi: 10.1109/SMARTGRID.2010.5622021.
+  - [Equation (7)](https://www.mit.edu/~turitsyn/assets/pubs/Turitsyn2010cy.pdf#page=3) follows from a first-order Taylor expansion around the nominal voltage magnitude, denoted by $$V_0$$ in the paper and $$\abs{V_0}$$ in this post.
 
 * K. Turitsyn, P. Šulc, S. Backhaus, and M. Chertkov, "Distributed control of reactive power flow in a radial distribution circuit with high photovoltaic penetration," in _IEEE PES General Meeting_, Jul. 2010, pp. 1–6. doi: 10.1109/PES.2010.5589663. [https://ieeexplore.ieee.org/document/5589663](https://ieeexplore.ieee.org/document/5589663)
   - According to [Google Scholar](https://scholar.google.com/scholar?q=lindistflow&hl=en&as_ylo=1989&as_yhi=2010), this paper was the first to use the term "LinDistFlow" to refer to the simplified DistFlow model.
