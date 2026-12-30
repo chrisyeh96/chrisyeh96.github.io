@@ -3,7 +3,7 @@ title: Simplified DistFlow Equations
 layout: post
 use_math: true
 use_toc: true
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-30
 tags: [control, energy]
 pin: true
 excerpt: Recently, I worked on the voltage control problem for radial distribution grids (see [here](https://dl.acm.org/doi/10.1145/3538637.3538853)). More simply, the problem is to keep voltages in an electric grid within a fixed range at all locations in the grid, under the assumption that the grid is radial, meaning tree-structured. Like most other voltage control algorithms, I used the linear "Simplified DistFlow" model. It took me a while to understand the math behind this model, and I hope this post demystifies some of that complexity.
@@ -60,6 +60,12 @@ $$
 and similarly $$\Re(c_2 e^{\i \omega t}) = -b_2$$. These two expressions are equal, meaning $$b_1 = b_2$$. We have shown $$a_1 = a_2$$ and $$b_1 = b_2$$, so $$c_1 = c_2$$. $$\blacksquare$$
 
 </details>
+
+We also note the following notation and properties for complex vectors and matrices.
+- For a complex matrix $$C$$, we use $$C^*$$ to denote _entrywise_ complex conjugation.
+- For a complex vector $$c$$ or complex matrix $$C$$, $$\Re(c)$$ and $$\Re(C)$$ denote entrywise extraction of the real component.
+- For a real matrix $$A$$ and a complex vector $$c$$, $$\Re(Ac) = A \Re(c)$$.
+- For real matrices $$A,B$$ and a complex matrix $$C$$, $$(ACB)^* = A C^* B$$.
 
 
 ## Phasors
@@ -205,17 +211,23 @@ For every bus $$j \in \Ncal$$ and line $$j \to k \in \Ecal$$, we write:
 Now, we are ready to write down the **nonlinear DistFlow model**, introduced by [Baran and Wu (1989)](#references). The DistFlow model comprises 3 equations, where bus $$i$$ is the parent of bus $$j$$:
 
 $$
-\begin{aligned}
+\boxed{\begin{aligned}
 \sum_{k: j \to k} S_{jk} &= S_{ij} - z_{ij} l_{ij} + s_j
     && \forall j \in \Ncal & (1) \\
 v_j - v_k &= 2 \Re(z_{jk}^* S_{jk}) - \abs{z_{jk}}^2 l_{jk}
     && \forall (j \to k) \in \Ecal & (2) \\
 v_j l_{jk} &= \abs{S_{jk}}^2
     && \forall (j \to k) \in \Ecal & (3)
-\end{aligned}
+\end{aligned}}
 $$
 
-Equation (1) enforces power balance. The LHS is power leaving bus $$j$$. The RHS consists of three terms: power sent from the parent bus $$i$$ minus the power lost to transmission, and the power injected at bus $$j$$. When $$j = 0$$, we set $$S_{i0} = 0$$ and $$l_{i0} = 0$$.
+Equation (1) enforces power balance. The LHS is power leaving bus $$j$$. The RHS consists of three terms: power sent from the parent bus $$i$$ minus the power lost to transmission, and the power injected at bus $$j$$. When $$j = 0$$, since the slack bus has no parent, we omit all terms in Equation (1) involving the parent bus $$i$$, leaving
+
+$$
+\sum_{k:\, 0 \to k} S_{0k} = s_0.
+$$
+
+This is equivalent to defining $$S_{i0} := 0$$ and $$l_{i0} := 0$$.
 
 Equation (2) can be derived from the phasor form of Ohm's law and by using the definition of complex power ($$S_{jk} = V_j I_{jk}^*$$):
 
@@ -264,7 +276,16 @@ The **power flow problem** refers to solving for voltages and power flows (and o
 
 For the real form, the typical problem has exactly $$4n+2$$ unknowns, matching the $$4n+2$$ equations in the DistFlow model.
 
-Sometimes, the current variable $$l$$ is eliminated by substituting Equation (d) into Equations (a), (b), and (c):
+Sometimes, the current variable $$l$$ is eliminated by assuming that voltages at "parent" buses are nonzero, which then allows substituting Equation (3) into Equations (1) and (2):
+
+$$\begin{aligned}
+\sum_{k: j \to k} S_{jk} &= S_{ij} - z_{ij} \frac{\abs{S_{ij}}^2}{v_i} + s_j
+    && \forall j \in \Ncal & (1') \\
+v_j - v_k &= 2 \Re(z_{jk}^* S_{jk}) - \abs{z_{jk}}^2 \frac{\abs{S_{jk}}^2}{v_j}
+    && \forall (j \to k) \in \Ecal & (2')
+\end{aligned}$$
+
+Equivalently, in real form, we can substitute Equation (d) into Equations (a), (b), and (c):
 
 $$\begin{aligned}
 \sum_{k: j \to k} P_{jk} &= P_{ij} - r_{ij} \frac{P_{ij}^2 + Q_{ij}^2}{v_i} + p_j
@@ -275,31 +296,32 @@ v_j - v_k &= 2 (r_{jk} P_{jk} + x_{jk} Q_{jk}) - (r_{jk}^2 + x_{jk}^2) \frac{P_{
     && \forall (j \to k) \in \Ecal & (c')
 \end{aligned}$$
 
-For the typical problem, this leaves only $$3n+2$$ unknowns, which can be found by solving the $$3n+2$$ equations. If desired, the squared current magnitudes $$l$$ can then be calculated by
+For the typical problem, this leaves $$3n+2$$ nonlinear equations in $$3n+2$$ unknowns. Given a solution, the squared current magnitudes $$l$$ can then be recovered by
 
 $$\begin{aligned}
-    l_{jk} &= \frac{P_{jk}^2 + Q_{jk}^2}{v_j}
+    l_{jk} &= \frac{\abs{S_{jk}}^2}{v_j}
+    = \frac{P_{jk}^2 + Q_{jk}^2}{v_j}
     && \forall (j \to k) \in \Ecal
 \end{aligned}$$
 
 The radial DistFlow equations are *nonlinear* in the variables listed above:
-- complex form: Equation (3) $$v_j l_{jk} = \abs{S_{jk}}^2$$ is nonlinear
+- complex form: Equation (3) $$v_j l_{jk} = \abs{S_{jk}}^2$$ is nonlinear, as are the substituted versions (1') and (2')
 - real form: Equation (d) $$v_j l_{jk} = P_{jk}^2 + Q_{jk}^2$$ is nonlinear, as are the substituted versions (a'), (b'), and (c')
 
 ## Simplified DistFlow Model
 
-It is reasonable to assume that the line losses $$z_{jk} l_{jk}$$ are small compared with the line power flows $$S_{jk}$$. Therefore, we can approximate $$z_{jk} l_{jk} \approx 0$$ which yields the **simplified DistFlow model**.
+It is reasonable to assume that the line losses $$z_{jk} l_{jk}$$ are small compared with the line power flows $$S_{jk}$$. Therefore, we can approximate $$z_{jk} l_{jk} \approx 0$$, which yields the **simplified DistFlow model**, which was first introduced in the same paper by [Baran and Wu (1989)](#references) that introduced the nonlinear DistFlow model.
 
 In complex form:
 
-$$
+$$\boxed{
 \begin{aligned}
 \sum_{k: j \to k} S_{jk} &= S_{ij} + s_j
     && \forall j \in \Ncal & (1_\text{lin}) \\
 v_j - v_k &= 2 \Re(z_{jk}^* S_{jk})
     && \forall (j \to k) \in \Ecal & (2_\text{lin})
 \end{aligned}
-$$
+}$$
 
 Equivalently, in real form:
 
@@ -314,11 +336,17 @@ v_j - v_k &= 2 (r_{jk} P_{jk} + x_{jk} Q_{jk})
 \end{aligned}
 $$
 
-This simplified DistFlow model was first introduced in the same paper by [Baran and Wu (1989)](#references) that introduced the nonlinear DistFlow model. Later, [Turitsyn et al. (2010)](#references) coined the term "**LinDistFlow**," short for "linearized DistFlow," to refer to the simplified DistFlow model.
+Note that the simplified DistFlow model does not include Equation (3) or Equation (d). That is, the model ignores the squared current magnitudes $$l_{jk}$$. The reason for this can be understood in two different ways:
 
-Consider the typical problem in real form, where we are given the impedances $$r,x \in \R^\abs\Ecal$$, the squared voltage magnitude $$v_0 \in \R$$ at the slack bus, as well as the power injections $$p_{1:n}, q_{1:n} \in \R^n$$. The $$3n+2$$ equations are sufficient to solve for the $$3n+2$$ remaining variables $$(p_0, q_0, v_{1:n} \in \R^n,\ P,Q \in \R^\abs\Ecal = \R^n)$$. (Here, we ignore the squared current magnitudes $$l_{jk}$$.)
+1. Consider the typical problem in real form, where we are given the resistances and reactances $$r,x \in \R^\abs\Ecal$$, the squared voltage magnitude $$v_0 \in \R$$ at the slack bus, as well as the power injections $$p_{1:n}, q_{1:n} \in \R^n$$. The $$3n+2$$ equations are sufficient to solve for the $$3n+2$$ remaining variables $$(p_0, q_0 \in \R,\ v_{1:n} \in \R^n,\ P,Q \in \R^\abs\Ecal = \R^n)$$.
 
-These linear equations have a convenient matrix representation. Let $$C \in \{-1, 0, 1\}^{(n+1) \times n}$$ denote the bus-by-line incidence matrix, defined by
+2. If we assume that all voltages at "parent" buses are nonzero, then by Equation (3), the approximation is equivalently written as $$z_{jk} \abs{S_{jk}}^2 / v_j \approx 0$$. Plugging this into Equations (1') and (2') yields the complex form of the simplified DistFlow model. Alternatively, by Equation (d), the approximation is equivalently written as $$r_{jk} (P_{jk}^2 + Q_{jk}^2)/v_j \approx 0$$ and $$x_{jk} (P_{jk}^2 + Q_{jk}^2)/v_j \approx 0$$. Plugging this into Equations (a'), (b'), and (c') yields the real form of the simplified DistFlow model.
+
+Although the simplified DistFlow model neglects line losses, approximate squared current magnitudes can still be recovered from the resulting voltages and power flows using Equations (3) and (d).
+
+Later, [Turitsyn et al. (2010)](#references) coined the term "**LinDistFlow**," short for "linearized DistFlow," to refer to the simplified DistFlow model. The term "linear" refers to how the simplified DistFlow model is linear in the variables $$p, q, v, P, Q$$. Importantly, the simplified DistFlow model is linear in the _squared_ voltage magnitudes $$v$$, but not the voltage magnitudes $$\abs{V}$$.
+
+Because the simplified DistFlow model is linear, it admits a convenient matrix representation. Order the $$\abs{\Ecal}$$ lines arbitrarily. Then, let $$C \in \{-1, 0, 1\}^{(n+1) \times n}$$ denote the bus-by-line incidence matrix, defined by
 
 $$
 C_{jl} := \begin{cases}
@@ -328,16 +356,26 @@ C_{jl} := \begin{cases}
 \end{cases}
 $$
 
-Define matrices $$D_r := \diag(r_l, l \in \Ecal),\ D_x := \diag(x_l, l \in \Ecal) \in \R^{n \times n}$$. Then the linear DistFlow equations can be written as
+Define the matrix $$D_z := \diag(z_l,\, l \in \Ecal) \in \C^{n \times n}$$. Then the simplified DistFlow equations can be written in complex form as
+
+$$\boxed{\begin{aligned}
+    s &= CS \\
+    C^\top v &= 2 \Re(D_z^* S)
+\end{aligned}}$$
+
+For the matrix equations in real form, define matrices $$D_r := \diag(r_l,\, l \in \Ecal),\ D_x := \diag(x_l,\, l \in \Ecal) \in \R^{n \times n}$$, so $$D_z = D_r + \i D_x$$. Then the linear DistFlow equations can be written as
 
 $$
 \begin{aligned}
-    s &= CS \\
+    p &= CP \\
+    q &= CQ \\
     C^\top v &= 2 (D_r P + D_x Q)
 \end{aligned}
 $$
 
-If we let $$c_0^\top$$ denote the 1st row of the $$C$$ matrix and $$\hat C \in \{-1, 0, 1\}^{n \times n}$$ denote the remaining rows
+From this matrix form, we can work out an explicit solution to the typical power flow problem, expressing $$(s_0, v_{1:n}, S)$$ in terms of $$(s_{1:n}, v_0)$$.
+
+Let $$c_0^\top$$ denote the 1st row of the $$C$$ matrix and $$\hat C \in \{-1, 0, 1\}^{n \times n}$$ denote the remaining rows:
 
 $$
 C = \begin{bmatrix}
@@ -346,13 +384,13 @@ c_0^\top \\
 \end{bmatrix}
 $$
 
-then we have
+Then we have
 
 $$
 \begin{aligned}
     s_0 &= c_0^\top S \\
     s_{1:n} &= \hat{C} S \\
-    v_0 c_0 + \hat{C}^\top v_{1:n} &= 2 (D_r P + D_x Q)
+    v_0 c_0 + \hat{C}^\top v_{1:n} &= 2 \Re(D_z^* S)
 \end{aligned}
 $$
 
@@ -392,7 +430,7 @@ Since $$\hat{C}$$ is invertible, we can directly solve for $$(v_{1:n}, S)$$ as
 $$
 \begin{aligned}
     S &= \hat{C}^{-1} s_{1:n} \\
-    v_{1:n} &= \hat{C}^{-\top}(2 D_r P + 2 D_x Q - v_0 c_0)
+    v_{1:n} &= \hat{C}^{-\top}(2 \Re(D_z^* S) - v_0 c_0)
 \end{aligned}
 $$
 
@@ -409,17 +447,55 @@ $$
 \end{aligned}
 $$
 
-since exactly one line of the form $$(0 \to k)$$ is part of $$\Pcal_j$$. Thus, $$\hat{C}^{-\top} c_0 = -\one$$. Furthermore, in real form, the equation $$S = \hat{C}^{-1} s_{1:n}$$ splits into $$P = \hat{C}^{-1} p_{1:n}$$ and $$Q = \hat{C}^{-1} q_{1:n}$$. Substituting these into the equation for $$v_{1:n}$$ yields
+since exactly one line of the form $$(0 \to k)$$ is part of $$\Pcal_j$$. Thus, $$\hat{C}^{-\top} c_0 = -\one$$. This yields
 
-$$
-\begin{aligned}
-    v_{1:n}
-    &= 2 \hat{C}^{-\top} D_r \hat{C}^{-1} p_{1:n} + 2 \hat{C}^{-\top} D_x \hat{C}^{-1} q_{1:n} + v_0 \one \\
-    &= v_0 \one + 2 (R p_{1:n} + X q_{1:n})
-\end{aligned}
-$$
+$$\begin{aligned}
+    s_0 &= c_0^\top S = c_0^\top \hat{C}^{-1} s_{1:n} \\
+    &= -\one^\top s_{1:n} \\
+    v_{1:n} &= 2 \hat{C}^{-\top} \Re(D_z^* S) - v_0 \hat{C}^{-\top} c_0 \\
+    &= 2 \hat{C}^{-\top} \Re(D_z^* \hat{C}^{-1} s_{1:n}) + v_0 \one \\
+    &= 2 \Re(\hat{C}^{-\top} D_z^* \hat{C}^{-1} s_{1:n}) + v_0 \one \\
+    &= 2 \Re((\hat{C}^{-\top} D_z \hat{C}^{-1})^* s_{1:n}) + v_0 \one \\
+    &= 2 \Re(Z^* s_{1:n}) + v_0 \one
+\end{aligned}$$
 
-where $$R := \hat{C}^{-\top} D_r \hat{C}^{-1}$$ and $$X := \hat{C}^{-\top} D_x \hat{C}^{-1}$$. Since every $$r_{jk}, x_{jk} > 0$$, the matrices $$D_r, D_x$$ are symmetric positive definite. Thus, $$R, X \succ 0$$, since
+where we define $$Z := \hat{C}^{-\top} D_z \hat{C}^{-1} \in \C^{n \times n}$$. Collecting the results above gives the solution to the simplified DistFlow equations:
+
+$$\boxed{\begin{aligned}
+    s_0 &= -\one^\top s_{1:n} \\
+    S &= \hat{C}^{-1} s_{1:n} \\
+    v_{1:n} &= v_0 \one + 2 \Re(Z^* s_{1:n}).
+\end{aligned}}$$
+
+In real form, we define
+
+$$\begin{aligned}
+    R &:= \Re(Z) = \hat{C}^{-\top} \Re(D_z) \hat{C}^{-1} \\
+    &= \hat{C}^{-\top} D_r \hat{C}^{-1} \\
+    X &:= \Im(Z) = \hat{C}^{-\top} \Im(D_z) \hat{C}^{-1} \\
+    &= \hat{C}^{-\top} D_x \hat{C}^{-1}.
+\end{aligned}$$
+
+so
+
+$$\begin{aligned}
+\Re(Z^* s_{1:n})
+&= \Re((R - \i X) (p_{1:n} + \i q_{1:n})) \\
+&= \Re(R p_{1:n} + X q_{1:n} + \i (R q_{1:n} - X p_{1:n})) \\
+&= R p_{1:n} + X q_{1:n}.
+\end{aligned}$$
+
+Thus, the complete solution in real form is
+
+$$\begin{aligned}
+    p_0 &= -\one^\top p_{1:n} \\
+    q_0 &= -\one^\top q_{1:n} \\
+    P &= \hat{C}^{-1} p_{1:n} \\
+    Q &= \hat{C}^{-1} q_{1:n} \\
+    v_{1:n} &= v_0 \one + 2(R p_{1:n} + X q_{1:n}).
+\end{aligned}$$
+
+Since every $$r_{jk}, x_{jk} > 0$$, the matrices $$D_r, D_x$$ are symmetric positive definite. Thus, $$R, X \succ 0$$, since
 
 $$
 \forall u \neq \zero:\quad
