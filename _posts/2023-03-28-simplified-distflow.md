@@ -609,7 +609,7 @@ Confusingly, both the Simplified DistFlow model and this additional approximatio
 * M. Baran and F. F. Wu, "Optimal sizing of capacitors placed on a radial distribution system," in _IEEE Transactions on Power Delivery_, vol. 4, no. 1, pp. 735-743, Jan. 1989, doi: 10.1109/61.19266. [https://ieeexplore.ieee.org/document/19266](https://ieeexplore.ieee.org/document/19266)
   - This paper introduced both the nonlinear DistFlow and the simplified DistFlow models for radial distribution grids.
 
-* M. E. Baran and F. F. Wu, “Network reconfiguration in distribution systems for loss reduction and load balancing,” _IEEE Transactions on Power Delivery_, vol. 4, no. 2, pp. 1401–1407, Apr. 1989, doi: 10.1109/61.25627.
+* M. E. Baran and F. F. Wu, “Network reconfiguration in distribution systems for loss reduction and load balancing,” _IEEE Transactions on Power Delivery_, vol. 4, no. 2, pp. 1401–1407, Apr. 1989, doi: 10.1109/61.25627. [https://ieeexplore.ieee.org/document/25627](https://ieeexplore.ieee.org/document/25627)
   - This paper, also by Baran and Wu, is often mistakenly cited as the origin of the nonlinear and/or simplified DistFlow models for radial distribution grids, even though it was published 3 months after the original.
   - This paper is also (in my view) mistakenly cited as a source of the $$v_i \approx 1$$ p.u. approximation. This paper does indeed mention this approximation in the context of calculating active power line losses:
 
@@ -617,8 +617,8 @@ Confusingly, both the Simplified DistFlow model and this additional approximatio
 
     However, this paper never uses this approximation in the simplified DistFlow model itself.
 
-* K. Turitsyn, P. Sulc, S. Backhaus, and M. Chertkov, “Local Control of Reactive Power by Distributed Photovoltaic Generators,” in _2010 First IEEE International Conference on Smart Grid Communications_, Oct. 2010, pp. 79–84. doi: 10.1109/SMARTGRID.2010.5622021.
-  - [Equation (7)](https://www.mit.edu/~turitsyn/assets/pubs/Turitsyn2010cy.pdf#page=3) follows from a first-order Taylor expansion around the nominal voltage magnitude, denoted by $$V_0$$ in the paper and $$\abs{V_0}$$ in this post.
-
 * K. Turitsyn, P. Šulc, S. Backhaus, and M. Chertkov, "Distributed control of reactive power flow in a radial distribution circuit with high photovoltaic penetration," in _IEEE PES General Meeting_, Jul. 2010, pp. 1–6. doi: 10.1109/PES.2010.5589663. [https://ieeexplore.ieee.org/document/5589663](https://ieeexplore.ieee.org/document/5589663)
   - According to [Google Scholar](https://scholar.google.com/scholar?q=lindistflow&hl=en&as_ylo=1989&as_yhi=2010), this paper was the first to use the term "LinDistFlow" to refer to the simplified DistFlow model.
+
+* K. Turitsyn, P. Sulc, S. Backhaus, and M. Chertkov, “Local Control of Reactive Power by Distributed Photovoltaic Generators,” in _2010 First IEEE International Conference on Smart Grid Communications_, Oct. 2010, pp. 79–84. doi: 10.1109/SMARTGRID.2010.5622021. [https://ieeexplore.ieee.org/document/5622021](https://ieeexplore.ieee.org/document/5622021)
+  - This paper introduces the approximation that all voltage magnitudes are close to the slack bus voltage magnitude, leading to an approximate DistFlow model that is linear in the voltage magnitudes. Confusingly, this paper calls this approximate model "LinDistFlow."
