@@ -16,6 +16,7 @@ $$
 \renewcommand{\Im}{\mathsf{Im}}  % imaginary component
 \newcommand{\Imax}{I_\max}  % current amplitude
 \newcommand{\Vmax}{V_\max}  % voltage amplitude
+\newcommand{\uref}{u_{\mathrm{ref}}}  % reference voltage magnitude
 $$
 </div>
 
@@ -542,16 +543,16 @@ $$
 
 ## Linear voltage magnitude approximation
 
-The simplified DistFlow model showed that by assuming that line losses are negligible ($$z_{jk} l_{jk} \approx 0$$), the DistFlow equations become linear in the squared voltage magnitudes $$v_j = \abs{V_j}^2$$. By introducing an additional common assumption, we can derive a model that is directly linear in the voltage magnitudes $$\abs{V_j}$$ themselves. Specifically, we assume that all voltage magnitudes are close to the slack bus voltage magnitude $$\abs{V_0}$$. This approximation appears to have been introduced by [Turitsyn et al. (Oct. 2010)](#references), and we will henceforth refer to this model as the linear voltage magnitude DistFlow model.
+Assuming that line losses are negligible ($$z_{jk} l_{jk} \approx 0$$) gives us the simplified DistFlow model, which is linear in the squared voltage magnitudes $$v_j = \abs{V_j}^2$$. To obtain a model that is linear in the voltage magnitudes $$\abs{V_j}$$ themselves, we make one additional assumption. We assume that all bus voltage magnitudes, including the slack bus voltage magnitude $$\abs{V_0}$$, are close to a fixed **reference voltage magnitude** $$\uref > 0$$.
 
-We show the result of this approximation through two equivalent derivations.
+We can derive the resulting approximation in two equivalent ways.
 
-1. **First-order Taylor expansion.** Consider the function $$f(x) = x^2$$. Since $$f'(x) = 2x$$, the first-order Taylor expansion of $$f$$ around $$x = \abs{V_0}$$ gives
+1. **First-order Taylor expansion.** Consider the function $$f(x) = x^2$$. Since $$f'(x) = 2x$$, the first-order Taylor expansion of $$f$$ around $$x = \uref$$ gives
 
     $$
     \begin{aligned}
-    x^2 &\approx f(\abs{V_0}) + f'(\abs{V_0}) (x - \abs{V_0}) \\
-    &= \abs{V_0}^2 + 2 \abs{V_0} (x - \abs{V_0}).
+    x^2 &\approx f(\uref) + f'(\uref) (x - \uref) \\
+    &= \uref^2 + 2 \uref (x - \uref).
     \end{aligned}
     $$
 
@@ -559,36 +560,36 @@ We show the result of this approximation through two equivalent derivations.
 
     $$
     \begin{aligned}
-    \abs{V_j}^2 &\approx \abs{V_0}^2 + 2 \abs{V_0} (\abs{V_j} - \abs{V_0}) \\
-    \abs{V_k}^2 &\approx \abs{V_0}^2 + 2 \abs{V_0} (\abs{V_k} - \abs{V_0}).
+    \abs{V_j}^2 &\approx \uref^2 + 2 \uref (\abs{V_j} - \uref) \\
+    \abs{V_k}^2 &\approx \uref^2 + 2 \uref (\abs{V_k} - \uref).
     \end{aligned}
     $$
 
     Subtracting the second equation from the first yields
 
     $$
-    \abs{V_j}^2 - \abs{V_k}^2 \approx 2 \abs{V_0} (\abs{V_j} - \abs{V_k}).
+    \abs{V_j}^2 - \abs{V_k}^2 \approx 2 \uref (\abs{V_j} - \abs{V_k}).
     $$
 
-2. **Small deviations from the slack bus voltage magnitude.** Alternatively, for each bus $$i$$, write $$\abs{V_i} = \abs{V_0} + \delta_i$$, where $$\abs{\delta_i} \ll \abs{V_0}$$. Then
+2. **Small deviations from the reference voltage magnitude.** Alternatively, for each bus $$i$$, write $$\abs{V_i} = \uref + \delta_i$$, where $$\abs{\delta_i} \ll \uref$$. Then
 
    $$
    \begin{aligned}
    \abs{V_j}^2 - \abs{V_k}^2
-   &= (\abs{V_0} + \delta_j)^2 - (\abs{V_0} + \delta_k)^2 \\
-   &= 2 \abs{V_0} (\delta_j - \delta_k) + (\delta_j^2 - \delta_k^2) \\
-   &= 2 \abs{V_0} (\abs{V_j} - \abs{V_k}) + (\delta_j^2 - \delta_k^2).
+   &= (\uref + \delta_j)^2 - (\uref + \delta_k)^2 \\
+   &= 2 \uref (\delta_j - \delta_k) + (\delta_j^2 - \delta_k^2) \\
+   &= 2 \uref (\abs{V_j} - \abs{V_k}) + (\delta_j^2 - \delta_k^2).
    \end{aligned}
    $$
 
    Dropping the quadratic terms $$\delta_j^2 - \delta_k^2$$ gives exactly the first-order approximation above.
 
-Substituting this approximation into Equation $$(2_\text{lin})$$ and dividing both sides by $$2 \abs{V_0}$$ gives the following model in complex form:
+Substituting this approximation into Equation $$(2_\text{lin})$$ and dividing both sides by $$2 \uref$$ gives the following model in complex form:
 
 $$\boxed{\begin{aligned}
 \sum_{k: j \to k} S_{jk} &= S_{ij} + s_j
     && \forall j \in \Ncal \\
-\abs{V_j} - \abs{V_k} &= \frac{\Re(z_{jk}^* S_{jk})}{\abs{V_0}}
+\abs{V_j} - \abs{V_k} &= \frac{\Re(z_{jk}^* S_{jk})}{\uref}
     && \forall (j \to k) \in \Ecal
 \end{aligned}}$$
 
@@ -599,17 +600,16 @@ $$\begin{aligned}
     && \forall j \in \Ncal \\
 \sum_{k: j \to k} Q_{jk} &= Q_{ij} + q_j
     && \forall j \in \Ncal \\
-\abs{V_j} - \abs{V_k} &= \frac{r_{jk} P_{jk} + x_{jk} Q_{jk}}{\abs{V_0}}
+\abs{V_j} - \abs{V_k} &= \frac{r_{jk} P_{jk} + x_{jk} Q_{jk}}{\uref}
     && \forall (j \to k) \in \Ecal
 \end{aligned}$$
 
-Since the slack bus voltage magnitude $$\abs{V_0}$$ is a known positive constant, these equations are linear in the remaining voltage magnitudes and power flows.
+Since $$\uref$$ is a known constant, these equations are linear in the voltage magnitudes and power flows.
 
-In particular, if we use $$\abs{V_0}$$ as the base voltage in the per-unit (p.u.) system, then $$\abs{V_0} = 1$$ p.u. and the voltage magnitude difference equation simplifies to
+Two common choices for $$\uref$$ are:
+1. **Nominal voltage.** If we express voltages in per unit (p.u.), we can set $$\uref = 1$$ p.u. We can use this approximation even if the slack bus voltage magnitude differs slightly from 1 p.u.
 
-$$
-\abs{V_j} - \abs{V_k} = r_{jk} P_{jk} + x_{jk} Q_{jk}.
-$$
+2. **Slack bus voltage magnitude.** Since $$\abs{V_0}$$ is given in the typical power flow problem, we can choose $$\uref = \abs{V_0}$$, as in [Turitsyn et al. (Oct. 2010)](#references).
 
 Confusingly, both the simplified DistFlow model and the linear voltage magnitude model are called **LinDistFlow** in the literature. Even the same authors use the term for both models! [Turitsyn et al. (Jul. 2010)](#references) use squared voltage magnitudes $$\abs{V_j}^2$$, whereas [Turitsyn et al. (Oct. 2010)](#references) use voltage magnitudes $$\abs{V_j}$$.
 
@@ -619,11 +619,11 @@ Let $$\abs{V} \in \R^{n+1}$$ denote the vector of voltage magnitudes, i.e., $$\a
 
 $$
 \abs{V_j}^2
-\approx \abs{V_0}^2 + 2 \abs{V_0} (\abs{V_j} - \abs{V_0})
-= 2 \abs{V_0} \abs{V_j} - \abs{V_0}^2.
+\approx \uref^2 + 2 \uref (\abs{V_j} - \uref)
+= 2 \uref \abs{V_j} - \uref^2.
 $$
 
-In vector form, this is $$v \approx 2 \abs{V_0} \abs{V} - \abs{V_0}^2 \one.$$
+In vector form, this is $$v \approx 2 \uref \abs{V} - \uref^2 \one.$$
 
 Recall that the simplified DistFlow equations in matrix form are
 
@@ -636,15 +636,15 @@ Since each column of the bus-by-line incidence matrix $$C$$ contains exactly one
 
 $$
 C^\top v
-\approx C^\top (2 \abs{V_0} \abs{V} - \abs{V_0}^2 \one)
-= 2 \abs{V_0} C^\top \abs{V}.
+\approx C^\top (2 \uref \abs{V} - \uref^2 \one)
+= 2 \uref C^\top \abs{V}.
 $$
 
-Substituting this approximation into the voltage equation and dividing both sides by $$2 \abs{V_0}$$ gives the model in complex form:
+Substituting this approximation into the voltage equation and dividing both sides by $$2 \uref$$ gives the model in complex form:
 
 $$\boxed{\begin{aligned}
     s &= CS \\
-    C^\top \abs{V} &= \frac{1}{\abs{V_0}} \Re(D_z^* S).
+    C^\top \abs{V} &= \frac{1}{\uref} \Re(D_z^* S).
 \end{aligned}}$$
 
 Equivalently, in real form:
@@ -652,34 +652,32 @@ Equivalently, in real form:
 $$\begin{aligned}
     p &= CP \\
     q &= CQ \\
-    C^\top \abs{V} &= \frac{1}{\abs{V_0}} (D_r P + D_x Q).
+    C^\top \abs{V} &= \frac{1}{\uref} (D_r P + D_x Q).
 \end{aligned}$$
 
 We can also apply the Taylor approximation directly to the solution of the simplified DistFlow equations. Recall that
 
 $$
-v_{1:n} = v_0 \one + 2 \Re(Z^* s_{1:n}).
+v_{1:n} - v_0 \one = 2 \Re(Z^* s_{1:n}).
 $$
 
-Since $$v_0 = \abs{V_0}^2$$, substituting our approximation for $$v_{1:n}$$ gives
+Applying the same approximation to both $$v_{1:n}$$ and $$v_0$$ gives
 
-$$
-2 \abs{V_0} \abs{V}_{1:n} - \abs{V_0}^2 \one
-= \abs{V_0}^2 \one + 2 \Re(Z^* s_{1:n})
-$$
+$$\begin{aligned}
+v_{1:n} - v_0 \one
+&\approx (2 \uref \abs{V}_{1:n} - \uref^2 \one)
+    - (2 \uref \abs{V_0} - \uref^2) \one \\
+&= 2 \uref (\abs{V}_{1:n} - \abs{V_0} \one).
+\end{aligned}$$
 
-which rearranges to
-
-$$
-\abs{V}_{1:n} = \abs{V_0} \one + \frac{1}{\abs{V_0}} \Re(Z^* s_{1:n}).
-$$
+Thus, the reference voltage magnitude $$\uref$$ scales the voltage differences, while the slack bus voltage magnitude $$\abs{V_0}$$ gives the starting voltage for every path from bus 0.
 
 Since the power balance equations are unchanged, the solutions for $$s_0$$ and $$S$$ are also unchanged. Thus, the complete solution in complex form is
 
 $$\boxed{\begin{aligned}
     s_0 &= -\one^\top s_{1:n} \\
     S &= \hat{C}^{-1} s_{1:n} \\
-    \abs{V}_{1:n} &= \abs{V_0} \one + \frac{1}{\abs{V_0}} \Re(Z^* s_{1:n}).
+    \abs{V}_{1:n} &= \abs{V_0} \one + \frac{1}{\uref} \Re(Z^* s_{1:n}).
 \end{aligned}}$$
 
 Equivalently, in real form:
@@ -689,7 +687,7 @@ $$\begin{aligned}
     q_0 &= -\one^\top q_{1:n} \\
     P &= \hat{C}^{-1} p_{1:n} \\
     Q &= \hat{C}^{-1} q_{1:n} \\
-    \abs{V}_{1:n} &= \abs{V_0} \one + \frac{1}{\abs{V_0}} (R p_{1:n} + X q_{1:n}).
+    \abs{V}_{1:n} &= \abs{V_0} \one + \frac{1}{\uref} (R p_{1:n} + X q_{1:n}).
 \end{aligned}$$
 
 where we use our original definitions of $$R$$ and $$X$$, without the factor of 2:
@@ -699,10 +697,16 @@ $$\begin{aligned}
     X_{jm} &= \sum_{l \in \Pcal_j \cap \Pcal_m} x_l.
 \end{aligned}$$
 
-Finally, if $$\abs{V_0} = 1$$ p.u., the voltage magnitude equation simplifies to
+Finally, if $$\uref = 1$$ p.u., the voltage magnitude equation simplifies to
 
 $$
-\abs{V}_{1:n} = R p_{1:n} + X q_{1:n} + \one.
+\abs{V}_{1:n} = \abs{V_0} \one + R p_{1:n} + X q_{1:n}.
+$$
+
+If $$\uref = \abs{V_0} = 1$$ p.u., then:
+
+$$
+\abs{V}_{1:n} = \one + R p_{1:n} + X q_{1:n}.
 $$
 
 
