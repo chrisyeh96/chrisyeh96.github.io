@@ -6,7 +6,7 @@ use_toc: true
 last_modified_at: 2026-12-30
 tags: [control, energy]
 pin: true
-excerpt: Recently, I worked on the voltage control problem for radial distribution grids (see [here](https://dl.acm.org/doi/10.1145/3538637.3538853)). More simply, the problem is to keep voltages in an electric grid within a fixed range at all locations in the grid, under the assumption that the grid is radial, meaning tree-structured. Like most other voltage control algorithms, I used the linear "Simplified DistFlow" model. It took me a while to understand the math behind this model, and I hope this post demystifies some of that complexity.
+excerpt: Recently, I worked on the voltage control problem for radial distribution grids (see [here](https://dl.acm.org/doi/10.1145/3538637.3538853)). More simply, the problem is to keep voltages in an electric grid within a fixed range at all locations in the grid, under the assumption that the grid is radial, meaning tree-structured. Like most other voltage control algorithms, I used the linear "simplified DistFlow" model. It took me a while to understand the math behind this model, and I hope this post demystifies some of that complexity.
 ---
 
 <div class="mathjax-macros">
@@ -346,6 +346,8 @@ Although the simplified DistFlow model neglects line losses, approximate squared
 
 Later, [Turitsyn et al. (Jul. 2010)](#references) coined the term "**LinDistFlow**," short for "linearized DistFlow," to refer to the simplified DistFlow model. The term "linear" refers to how the simplified DistFlow model is linear in the variables $$p, q, v, P, Q$$. Importantly, the simplified DistFlow model is linear in the _squared_ voltage magnitudes $$v$$, but not the voltage magnitudes $$\abs{V}$$.
 
+**Matrix representation of simplified DistFlow**
+
 Because the simplified DistFlow model is linear, it admits a convenient matrix representation. Order the $$\abs{\Ecal}$$ lines arbitrarily. Then, let $$C \in \{-1, 0, 1\}^{(n+1) \times n}$$ denote the bus-by-line incidence matrix, defined by
 
 $$
@@ -372,6 +374,8 @@ $$
     C^\top v &= 2 (D_r P + D_x Q)
 \end{aligned}
 $$
+
+**Explicit solution to simplified DistFlow**
 
 From this matrix form, we can work out an explicit solution to the typical power flow problem, expressing $$(s_0, v_{1:n}, S)$$ in terms of $$(s_{1:n}, v_0)$$.
 
@@ -532,7 +536,7 @@ $$
 
 ## Linear voltage magnitude approximation
 
-The Simplified DistFlow model showed that by assuming that line losses are negligible ($$z_{jk} l_{jk} \approx 0$$), the DistFlow equations become linear in the squared voltage magnitudes $$v_j = \abs{V_j}^2$$. By introducing an additional common assumption, we can derive a model that is directly linear in the voltage magnitudes $$\abs{V_j}$$ themselves. Specifically, we assume that all voltage magnitudes are close to the slack bus voltage magnitude $$\abs{V_0}$$. This approximation appears to have been introduced by [Turitsyn et al. (Oct. 2010)](#references).
+The simplified DistFlow model showed that by assuming that line losses are negligible ($$z_{jk} l_{jk} \approx 0$$), the DistFlow equations become linear in the squared voltage magnitudes $$v_j = \abs{V_j}^2$$. By introducing an additional common assumption, we can derive a model that is directly linear in the voltage magnitudes $$\abs{V_j}$$ themselves. Specifically, we assume that all voltage magnitudes are close to the slack bus voltage magnitude $$\abs{V_0}$$. This approximation appears to have been introduced by [Turitsyn et al. (Oct. 2010)](#references), and we will henceforth refer to this model as the linear voltage magnitude DistFlow model.
 
 We show the result of this approximation through two equivalent derivations.
 
@@ -601,7 +605,99 @@ $$
 \abs{V_j} - \abs{V_k} = r_{jk} P_{jk} + x_{jk} Q_{jk}.
 $$
 
-Confusingly, both the Simplified DistFlow model and this additional approximation are called **LinDistFlow** in the literature. Even the same authors use the term for both models! [Turitsyn et al. (Jul. 2010)](#references) use squared voltage magnitudes $$\abs{V_j}^2$$, whereas [Turitsyn et al. (Oct. 2010)](#references) use voltage magnitudes $$\abs{V_j}$$.
+Confusingly, both the simplified DistFlow model and the linear voltage magnitude model are called **LinDistFlow** in the literature. Even the same authors use the term for both models! [Turitsyn et al. (Jul. 2010)](#references) use squared voltage magnitudes $$\abs{V_j}^2$$, whereas [Turitsyn et al. (Oct. 2010)](#references) use voltage magnitudes $$\abs{V_j}$$.
+
+**Matrix representation**
+
+Let $$\abs{V} \in \R^{n+1}$$ denote the vector of voltage magnitudes, i.e., $$\abs{V}_j = \abs{V_j}$$. Recall our first-order Taylor approximation
+
+$$
+\abs{V_j}^2
+\approx \abs{V_0}^2 + 2 \abs{V_0} (\abs{V_j} - \abs{V_0})
+= 2 \abs{V_0} \abs{V_j} - \abs{V_0}^2.
+$$
+
+In vector form, this is $$v \approx 2 \abs{V_0} \abs{V} - \abs{V_0}^2 \one.$$
+
+Recall that the simplified DistFlow equations in matrix form are
+
+$$\begin{aligned}
+    s &= CS \\
+    C^\top v &= 2 \Re(D_z^* S).
+\end{aligned}$$
+
+Since each column of the bus-by-line incidence matrix $$C$$ contains exactly one $$+1$$ and one $$-1$$, with all other entries equal to 0, we have $$C^\top \one = \zero$$. Thus,
+
+$$
+C^\top v
+\approx C^\top (2 \abs{V_0} \abs{V} - \abs{V_0}^2 \one)
+= 2 \abs{V_0} C^\top \abs{V}.
+$$
+
+Substituting this approximation into the voltage equation and dividing both sides by $$2 \abs{V_0}$$ gives the model in complex form:
+
+$$\boxed{\begin{aligned}
+    s &= CS \\
+    C^\top \abs{V} &= \frac{1}{\abs{V_0}} \Re(D_z^* S).
+\end{aligned}}$$
+
+Equivalently, in real form:
+
+$$\begin{aligned}
+    p &= CP \\
+    q &= CQ \\
+    C^\top \abs{V} &= \frac{1}{\abs{V_0}} (D_r P + D_x Q).
+\end{aligned}$$
+
+We can also apply the Taylor approximation directly to the solution of the simplified DistFlow equations. Recall that
+
+$$
+v_{1:n} = v_0 \one + 2 \Re(Z^* s_{1:n}).
+$$
+
+Since $$v_0 = \abs{V_0}^2$$, substituting our approximation for $$v_{1:n}$$ gives
+
+$$
+2 \abs{V_0} \abs{V}_{1:n} - \abs{V_0}^2 \one
+= \abs{V_0}^2 \one + 2 \Re(Z^* s_{1:n})
+$$
+
+which rearranges to
+
+$$
+\abs{V}_{1:n} = \abs{V_0} \one + \frac{1}{\abs{V_0}} \Re(Z^* s_{1:n}).
+$$
+
+Since the power balance equations are unchanged, the solutions for $$s_0$$ and $$S$$ are also unchanged. Thus, the complete solution in complex form is
+
+$$\boxed{\begin{aligned}
+    s_0 &= -\one^\top s_{1:n} \\
+    S &= \hat{C}^{-1} s_{1:n} \\
+    \abs{V}_{1:n} &= \abs{V_0} \one + \frac{1}{\abs{V_0}} \Re(Z^* s_{1:n}).
+\end{aligned}}$$
+
+Equivalently, in real form:
+
+$$\begin{aligned}
+    p_0 &= -\one^\top p_{1:n} \\
+    q_0 &= -\one^\top q_{1:n} \\
+    P &= \hat{C}^{-1} p_{1:n} \\
+    Q &= \hat{C}^{-1} q_{1:n} \\
+    \abs{V}_{1:n} &= \abs{V_0} \one + \frac{1}{\abs{V_0}} (R p_{1:n} + X q_{1:n}).
+\end{aligned}$$
+
+where we use our original definitions of $$R$$ and $$X$$, without the factor of 2:
+
+$$\begin{aligned}
+    R_{jm} &= \sum_{l \in \Pcal_j \cap \Pcal_m} r_l \\
+    X_{jm} &= \sum_{l \in \Pcal_j \cap \Pcal_m} x_l.
+\end{aligned}$$
+
+Finally, if $$\abs{V_0} = 1$$ p.u., the voltage magnitude equation simplifies to
+
+$$
+\abs{V}_{1:n} = R p_{1:n} + X q_{1:n} + \one.
+$$
 
 
 ## References
