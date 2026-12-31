@@ -229,7 +229,7 @@ $$
 
 This is equivalent to defining $$S_{i0} := 0$$ and $$l_{i0} := 0$$.
 
-Equation (2) can be derived from the phasor form of Ohm's law and by using the definition of complex power ($$S_{jk} = V_j I_{jk}^*$$):
+Equation (2) gives the difference in squared voltage magnitudes between the two ends of a line in terms of the line's power flow, and it can be derived from the phasor form of Ohm's law and by using the definition of complex power ($$S_{jk} = V_j I_{jk}^*$$):
 
 $$
 \begin{aligned}
@@ -323,6 +323,8 @@ v_j - v_k &= 2 \Re(z_{jk}^* S_{jk})
 \end{aligned}
 }$$
 
+As in the nonlinear DistFlow model, Equation $$(1_\text{lin})$$ describes power balance, and Equation $$(2_\text{lin})$$ is the squared voltage magnitude difference equation.
+
 Equivalently, in real form:
 
 $$
@@ -374,6 +376,8 @@ $$
     C^\top v &= 2 (D_r P + D_x Q)
 \end{aligned}
 $$
+
+From the matrix form of the power balance equation, $$s = CS$$, it becomes clear that the sum of power injections across all buses must be zero. To see this, observe that $$\one^\top C = \zero^\top$$, since every column of $$C$$ has exactly one $$+1$$ entry and one $$-1$$ entry, and all other entries are 0. Thus, $$\one^\top s = \one^\top C S = \zero^\top S = 0$$.
 
 **Explicit solution to simplified DistFlow**
 
@@ -470,6 +474,8 @@ $$\boxed{\begin{aligned}
     S &= \hat{C}^{-1} s_{1:n} \\
     v_{1:n} &= v_0 \one + 2 \Re(Z^* s_{1:n}).
 \end{aligned}}$$
+
+The top two equations collectively enforce power balance. Specifically, the first equation describes our earlier result that power injections across all buses sum to 0. The second equation describes power flows in terms of power injections. Finally, the third equation relates squared voltage magnitudes to power injections.
 
 In real form, we define
 
